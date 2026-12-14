@@ -205,3 +205,39 @@ describe('nested SimpleBars with initiated DOM', () => {
     expect(parent.axis.y.track.el).not.toBe(child.axis.y.track.el);
   });
 });
+
+describe('scroll-driven handle', () => {
+  const positioned = () => {
+    const simpleBar = new SimpleBar(document.getElementById('simplebar')!);
+    simpleBar.initDOM();
+    simpleBar.recalculate();
+    simpleBar.axis.y.isOverflowing = true;
+    simpleBar.positionScrollbar('y');
+    return simpleBar;
+  };
+
+  test('positions the handle with JS when simplebar.css does not animate it', () => {
+    const simpleBar = positioned();
+
+    expect(simpleBar.isScrollDriven).toBe(false);
+    expect(simpleBar.axis.y.scrollbar.el!.style.transform).not.toBe('');
+  });
+
+  test('leaves the handle to simplebar.css when it animates it', () => {
+    const style = document.createElement('style');
+    style.textContent =
+      '.simplebar-vertical .simplebar-scrollbar { animation-name: simplebar-y; }';
+    document.head.appendChild(style);
+
+    const simpleBar = positioned();
+    style.remove();
+
+    expect(simpleBar.isScrollDriven).toBe(true);
+    expect(simpleBar.axis.y.scrollbar.el!.style.transform).toBe('');
+    expect(
+      simpleBar.axis.y.scrollbar.el!.style.getPropertyValue(
+        '--simplebar-timing'
+      )
+    ).toMatch(/^steps\(\d+, jump-none\)$/);
+  });
+});
