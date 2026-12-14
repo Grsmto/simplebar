@@ -234,5 +234,10 @@ describe('scroll-driven handle', () => {
 
     expect(simpleBar.isScrollDriven).toBe(true);
     expect(simpleBar.axis.y.scrollbar.el!.style.transform).toBe('');
+    expect(
+      simpleBar.axis.y.scrollbar.el!.style.getPropertyValue(
+        '--simplebar-timing'
+      )
+    ).toMatch(/^steps\(\d+, jump-none\)$/);
   });
 });

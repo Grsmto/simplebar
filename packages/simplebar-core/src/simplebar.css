@@ -213,11 +213,13 @@
   .simplebar-track.simplebar-vertical .simplebar-scrollbar {
     animation: simplebar-y linear both;
     animation-timeline: --simplebar-y;
+    animation-timing-function: var(--simplebar-timing, linear);
   }
 
   .simplebar-track.simplebar-horizontal .simplebar-scrollbar {
     animation: simplebar-x linear both;
     animation-timeline: --simplebar-x;
+    animation-timing-function: var(--simplebar-timing, linear);
   }
 
   @keyframes simplebar-y {

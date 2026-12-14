@@ -552,6 +552,13 @@ export default class SimpleBarCore {
     }
 
     if (this.isScrollDriven) {
+      const trackSize =
+        this.axis[axis].track.el?.[this.axis[axis].offsetSizeAttr] || 0;
+      // One step per pixel of travel keeps the handle on whole pixels, like the JS path
+      scrollbar.el.style.setProperty(
+        '--simplebar-timing',
+        `steps(${Math.max(trackSize - scrollbar.size, 1) + 1}, jump-none)`
+      );
       // simplebar.css moves the handle with a scroll timeline, which starts at the right edge in RTL
       scrollbar.el.style.animationDirection =
         axis === 'x' && this.isRtl ? 'reverse' : '';
