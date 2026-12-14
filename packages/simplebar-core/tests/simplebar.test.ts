@@ -205,3 +205,46 @@ describe('nested SimpleBars with initiated DOM', () => {
     expect(parent.axis.y.track.el).not.toBe(child.axis.y.track.el);
   });
 });
+
+describe('scheduled recalculation', () => {
+  let frames: FrameRequestCallback[];
+
+  beforeEach(() => {
+    frames = [];
+    jest
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb) => frames.push(cb));
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  const scheduled = () => {
+    const simpleBar = new SimpleBar(document.getElementById('simplebar')!);
+    frames = [];
+    jest.spyOn(simpleBar, 'recalculate').mockImplementation(() => {});
+    return simpleBar;
+  };
+
+  test('checks once per frame however often it is scheduled', () => {
+    const simpleBar = scheduled();
+    jest.spyOn(simpleBar, 'getSizeKey').mockReturnValue('moved');
+
+    simpleBar.scheduleRecalculate();
+    simpleBar.scheduleRecalculate();
+    simpleBar.scheduleRecalculate();
+
+    expect(frames).toHaveLength(1);
+    frames[0](0);
+    expect(simpleBar.recalculate).toHaveBeenCalledTimes(1);
+  });
+
+  test('skips the recalculation when no size has moved', () => {
+    const simpleBar = scheduled();
+    simpleBar.sizeKey = simpleBar.getSizeKey();
+
+    simpleBar.scheduleRecalculate();
+    frames[0](0);
+
+    expect(simpleBar.recalculate).not.toHaveBeenCalled();
+  });
+});
