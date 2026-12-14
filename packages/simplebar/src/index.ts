@@ -2,6 +2,8 @@ import SimpleBarCore from 'simplebar-core';
 
 const { getOptions, addClasses, canUseDOM } = SimpleBarCore.helpers;
 
+export const ATTR_NAME = "data-simplebar";
+
 export default class SimpleBar extends SimpleBarCore {
   static globalObserver: MutationObserver;
 
@@ -25,7 +27,7 @@ export default class SimpleBar extends SimpleBarCore {
       document.querySelectorAll('[data-simplebar]'),
       (el) => {
         if (
-          el.getAttribute('data-simplebar') !== 'init' &&
+          el.getAttribute(ATTR_NAME) !== 'init' &&
           !SimpleBar.instances.has(el)
         )
           new SimpleBar(el, getOptions(el.attributes));
@@ -110,7 +112,7 @@ export default class SimpleBar extends SimpleBarCore {
 
     SimpleBarCore.prototype.initDOM.call(this);
 
-    this.el.setAttribute('data-simplebar', 'init');
+    this.el.setAttribute(ATTR_NAME, 'init');
   }
 
   unMount() {
@@ -126,7 +128,12 @@ export default class SimpleBar extends SimpleBarCore {
       // Mutation observer to observe dynamically added elements
       this.globalObserver = new MutationObserver(SimpleBar.handleMutations);
 
-      this.globalObserver.observe(document, { childList: true, subtree: true });
+      this.globalObserver.observe(document, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [ATTR_NAME],
+      });
     }
 
     // Taken from jQuery `ready` function
@@ -145,9 +152,21 @@ export default class SimpleBar extends SimpleBarCore {
 
   static handleMutations(mutations: MutationRecord[]) {
     mutations.forEach((mutation) => {
+      if (mutation.type === 'attributes') {
+        // A DOM morph keeps the element but resets the attribute and children
+        const el = mutation.target as HTMLElement;
+        const instance = SimpleBar.instances.get(el);
+        if (instance && el.getAttribute(ATTR_NAME) !== 'init') {
+          instance.unMount();
+          el.hasAttribute(ATTR_NAME) &&
+            new SimpleBar(el, getOptions(el.attributes));
+        }
+        return;
+      }
+
       mutation.addedNodes.forEach((addedNode) => {
         if (addedNode.nodeType === 1) {
-          if ((addedNode as Element).hasAttribute('data-simplebar')) {
+          if ((addedNode as Element).hasAttribute(ATTR_NAME)) {
             !SimpleBar.instances.has(addedNode) &&
               document.documentElement.contains(addedNode) &&
               new SimpleBar(
@@ -159,7 +178,7 @@ export default class SimpleBar extends SimpleBarCore {
               .querySelectorAll('[data-simplebar]')
               .forEach((el) => {
                 if (
-                  el.getAttribute('data-simplebar') !== 'init' &&
+                  el.getAttribute(ATTR_NAME) !== 'init' &&
                   !SimpleBar.instances.has(el) &&
                   document.documentElement.contains(el)
                 )
@@ -172,7 +191,7 @@ export default class SimpleBar extends SimpleBarCore {
       mutation.removedNodes.forEach((removedNode) => {
         if (removedNode.nodeType === 1) {
           if (
-            (removedNode as Element).getAttribute('data-simplebar') === 'init'
+            (removedNode as Element).getAttribute(ATTR_NAME) === 'init'
           ) {
             !document.documentElement.contains(removedNode) &&
               SimpleBar.instances.get(removedNode)?.unMount();
