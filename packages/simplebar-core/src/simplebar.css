@@ -196,6 +196,49 @@
   width: auto;
 }
 
+/* Move the handle with the scroll position off the main thread; simplebar-core skips its JS positioning when this applies */
+@supports (timeline-scope: --a) and (animation-timeline: --a) {
+  [data-simplebar] {
+    timeline-scope: --simplebar-x, --simplebar-y;
+  }
+
+  .simplebar-content-wrapper {
+    scroll-timeline: --simplebar-x x, --simplebar-y y;
+  }
+
+  .simplebar-track {
+    container-type: size;
+  }
+
+  .simplebar-track.simplebar-vertical .simplebar-scrollbar {
+    animation: simplebar-y linear both;
+    animation-timeline: --simplebar-y;
+  }
+
+  .simplebar-track.simplebar-horizontal .simplebar-scrollbar {
+    animation: simplebar-x linear both;
+    animation-timeline: --simplebar-x;
+  }
+
+  @keyframes simplebar-y {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(100cqh - 100%));
+    }
+  }
+
+  @keyframes simplebar-x {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(100cqw - 100%));
+    }
+  }
+}
+
 /* Rtl support */
 [data-simplebar-direction='rtl'] .simplebar-track.simplebar-vertical {
   right: auto;

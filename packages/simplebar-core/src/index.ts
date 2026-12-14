@@ -113,6 +113,7 @@ export default class SimpleBarCore {
   mutationObserver: MutationObserver | null = null;
   elStyles: CSSStyleDeclaration | null = null;
   isRtl: boolean | null = null;
+  isScrollDriven = false;
   mouseX: number = 0;
   mouseY: number = 0;
   onMouseMove: DebouncedFunc<any> | (() => void) = () => {};
@@ -497,6 +498,12 @@ export default class SimpleBarCore {
     if (this.axis.y.scrollbar.el)
       this.axis.y.scrollbar.el.style.height = `${this.axis.y.scrollbar.size}px`;
 
+    this.isScrollDriven =
+      !!this.axis.y.scrollbar.el &&
+      elWindow
+        .getComputedStyle(this.axis.y.scrollbar.el)
+        .animationName.includes('simplebar-y');
+
     this.positionScrollbar('x');
     this.positionScrollbar('y');
 
@@ -541,6 +548,13 @@ export default class SimpleBarCore {
       !scrollbar.el ||
       !this.elStyles
     ) {
+      return;
+    }
+
+    if (this.isScrollDriven) {
+      // simplebar.css moves the handle with a scroll timeline, which starts at the right edge in RTL
+      scrollbar.el.style.animationDirection =
+        axis === 'x' && this.isRtl ? 'reverse' : '';
       return;
     }
 
@@ -635,12 +649,12 @@ export default class SimpleBarCore {
   onScroll = () => {
     const elWindow = getElementWindow(this.el);
 
-    if (!this.scrollXTicking) {
+    if (!this.isScrollDriven && !this.scrollXTicking) {
       elWindow.requestAnimationFrame(this.scrollX);
       this.scrollXTicking = true;
     }
 
-    if (!this.scrollYTicking) {
+    if (!this.isScrollDriven && !this.scrollYTicking) {
       elWindow.requestAnimationFrame(this.scrollY);
       this.scrollYTicking = true;
     }
