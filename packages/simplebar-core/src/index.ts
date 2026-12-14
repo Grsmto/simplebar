@@ -113,6 +113,8 @@ export default class SimpleBarCore {
   mutationObserver: MutationObserver | null = null;
   elStyles: CSSStyleDeclaration | null = null;
   isRtl: boolean | null = null;
+  sizeKey = '';
+  recalculatePending = false;
   mouseX: number = 0;
   mouseY: number = 0;
   onMouseMove: DebouncedFunc<any> | (() => void) = () => {};
@@ -386,11 +388,7 @@ export default class SimpleBarCore {
       let resizeObserverStarted = false;
       const resizeObserver = elWindow.ResizeObserver || ResizeObserver;
       this.resizeObserver = new resizeObserver(() => {
-        if (!resizeObserverStarted) return;
-
-        elWindow.requestAnimationFrame(() => {
-          this.recalculate();
-        });
+        if (resizeObserverStarted) this.scheduleRecalculate();
       });
 
       this.resizeObserver.observe(this.el);
@@ -402,17 +400,40 @@ export default class SimpleBarCore {
     }
 
     // This is required to detect horizontal scroll. Vertical scroll only needs the resizeObserver.
-    this.mutationObserver = new elWindow.MutationObserver(() => {
-      elWindow.requestAnimationFrame(() => {
-        this.recalculate();
-      });
-    });
+    this.mutationObserver = new elWindow.MutationObserver(
+      this.scheduleRecalculate
+    );
 
     this.mutationObserver.observe(this.contentEl, {
       childList: true,
       subtree: true,
       characterData: true,
     });
+  }
+
+  // Both observers fire for one change, and again for SimpleBar's own writes:
+  // recalculate at most once a frame, and only if a size it reads has moved
+  scheduleRecalculate = () => {
+    if (this.recalculatePending) return;
+    this.recalculatePending = true;
+    getElementWindow(this.el).requestAnimationFrame(() => {
+      this.recalculatePending = false;
+      if (this.getSizeKey() !== this.sizeKey) this.recalculate();
+    });
+  };
+
+  getSizeKey() {
+    const { el, contentEl, elStyles: s } = this;
+    return [
+      el.clientWidth,
+      el.clientHeight,
+      s?.paddingTop,
+      s?.paddingRight,
+      s?.paddingBottom,
+      s?.paddingLeft,
+      contentEl?.scrollWidth,
+      contentEl?.scrollHeight,
+    ].join(' ');
   }
 
   recalculate() {
@@ -502,6 +523,8 @@ export default class SimpleBarCore {
 
     this.toggleTrackVisibility('x');
     this.toggleTrackVisibility('y');
+
+    this.sizeKey = this.getSizeKey();
   }
 
   /**
