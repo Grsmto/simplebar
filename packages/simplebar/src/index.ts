@@ -1,6 +1,7 @@
 import SimpleBarCore from 'simplebar-core';
 
-const { getOptions, addClasses, canUseDOM } = SimpleBarCore.helpers;
+const { getOptions, addClasses, canUseDOM, classNamesToQuery } =
+  SimpleBarCore.helpers;
 
 export default class SimpleBar extends SimpleBarCore {
   static globalObserver: MutationObserver;
@@ -89,24 +90,18 @@ export default class SimpleBar extends SimpleBarCore {
       this.contentWrapperEl?.setAttribute('aria-label', this.options.ariaLabel);
     }
 
-    if (!this.axis.x.track.el || !this.axis.y.track.el) {
-      const track = document.createElement('div');
-      const scrollbar = document.createElement('div');
+    const { track, scrollbar, horizontal, vertical } = this.classNames;
+    [horizontal, vertical].forEach((direction) => {
+      const classes = `${track} ${direction}`;
+      if (this.findChild(this.el, classNamesToQuery(classes))) return;
 
-      addClasses(track, this.classNames.track);
-      addClasses(scrollbar, this.classNames.scrollbar);
-
-      track.appendChild(scrollbar);
-
-      this.axis.x.track.el = track.cloneNode(true) as HTMLElement;
-      addClasses(this.axis.x.track.el, this.classNames.horizontal);
-
-      this.axis.y.track.el = track.cloneNode(true) as HTMLElement;
-      addClasses(this.axis.y.track.el, this.classNames.vertical);
-
-      this.el.appendChild(this.axis.x.track.el);
-      this.el.appendChild(this.axis.y.track.el);
-    }
+      const trackEl = document.createElement('div');
+      const scrollbarEl = document.createElement('div');
+      addClasses(trackEl, classes);
+      addClasses(scrollbarEl, scrollbar);
+      trackEl.appendChild(scrollbarEl);
+      this.el.appendChild(trackEl);
+    });
 
     SimpleBarCore.prototype.initDOM.call(this);
 
