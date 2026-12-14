@@ -64,28 +64,7 @@ Set `data-simplebar` on the element you want your custom scrollbar. You're done.
 
 ### Noscript support
 
-To make sure your elements are scrollable when JavaScript is disabled, it's important to include this snippet in your `<head>` to reset scrolling:
-
-```js
-<noscript>
-  <style>
-    /**
-    * Reinstate scrolling for non-JS clients
-    */
-    .simplebar-content-wrapper {
-      scrollbar-width: auto;
-      -ms-overflow-style: auto;
-    }
-
-    .simplebar-content-wrapper::-webkit-scrollbar,
-    .simplebar-hide-scrollbar::-webkit-scrollbar {
-      display: initial;
-      width: initial;
-      height: initial;
-    }
-  </style>
-</noscript>
-```
+When JavaScript is disabled, `simplebar.css` shows the browser's native scrollbar instead (through `@media (scripting: none)`) and hides SimpleBar's empty tracks, so server-rendered markup stays scrollable with a visible scrollbar. Browsers without support for the `scripting` media feature keep the native scrollbar hidden.
 
 ### :warning: Warning!
 

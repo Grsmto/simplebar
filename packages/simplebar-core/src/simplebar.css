@@ -228,3 +228,16 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
+/* Without JS nothing draws the tracks, so bring back the native scrollbar. `thin`, not `auto`:
+   Chromium only ignores the ::-webkit-scrollbar rules above when scrollbar-width isn't auto */
+@media (scripting: none) {
+  .simplebar-content-wrapper {
+    scrollbar-width: thin;
+    -ms-overflow-style: auto;
+  }
+
+  .simplebar-track {
+    display: none;
+  }
+}
