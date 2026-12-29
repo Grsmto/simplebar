@@ -54,6 +54,26 @@ test('should return the scroll element', () => {
   expect(scrollElement).toBe(simpleBar.contentWrapperEl);
 });
 
+test('updates the scroll direction when the host dir changes', async () => {
+  document.body.insertAdjacentHTML(
+    'afterbegin',
+    '<style>[dir="rtl"] { direction: rtl; }</style>'
+  );
+  const element = document.getElementById('simplebar') as HTMLElement;
+  const simpleBar = new SimpleBar(element, { forceVisible: 'y' });
+  simpleBar.scrollbarWidth = 16;
+  simpleBar.hideNativeScrollbar();
+  expect(simpleBar.offsetEl?.style.right).toBe('-16px');
+
+  element.dir = 'rtl';
+  await Promise.resolve();
+  await new Promise(requestAnimationFrame);
+
+  expect(simpleBar.offsetEl?.style.left).toBe('-16px');
+  expect(simpleBar.offsetEl?.style.right).toBe('');
+  simpleBar.unMount();
+});
+
 test('should unmount SimpleBar', () => {
   const simpleBar = new SimpleBar(
     document.getElementById('simplebar') as HTMLElement

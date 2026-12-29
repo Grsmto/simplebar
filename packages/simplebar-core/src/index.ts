@@ -408,6 +408,11 @@ export default class SimpleBarCore {
       });
     });
 
+    this.mutationObserver.observe(this.el, {
+      attributes: true,
+      attributeFilter: ['dir', 'data-simplebar-direction'],
+    });
+
     this.mutationObserver.observe(this.contentEl, {
       childList: true,
       subtree: true,
@@ -427,7 +432,11 @@ export default class SimpleBarCore {
 
     const elWindow = getElementWindow(this.el);
     this.elStyles = elWindow.getComputedStyle(this.el);
-    this.isRtl = this.elStyles.direction === 'rtl';
+    const isRtl = this.elStyles.direction === 'rtl';
+    if (this.offsetEl && this.isRtl !== null && this.isRtl !== isRtl) {
+      this.offsetEl.style[this.isRtl ? 'left' : 'right'] = '';
+    }
+    this.isRtl = isRtl;
 
     const contentElOffsetWidth = this.contentEl.offsetWidth;
 
