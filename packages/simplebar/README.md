@@ -194,21 +194,24 @@ Default value is `10`.
 
 #### classNames
 
-It is possible to change the default class names that SimpleBar uses. To get your own styles to work refer to `simplebar.css` to get an idea how to setup your css.
+Use `classNames` to override individual class names. SimpleBar keeps the defaults for any keys you omit.
 
-- `content` represents the wrapper for the content being scrolled.
-- `scrollContent` represents the container containing the elements being scrolled.
-- `scrollbar` defines the style of the scrollbar with which the user can interact to scroll the content.
-- `track` styles the area surrounding the `scrollbar`.
+| Key | Default class | Element |
+| --- | --- | --- |
+| `contentWrapper` | `simplebar-content-wrapper` | The scrolling element returned by `getScrollElement()` |
+| `contentEl` | `simplebar-content` | The inner element that holds your content, returned by `getContentElement()` |
+| `track` | `simplebar-track` | The track around each scrollbar |
+| `scrollbar` | `simplebar-scrollbar` | The draggable handle inside each track |
+
+To add your own classes while keeping the styles from `simplebar.css`, include the default class and your custom class separated by a space.
 
 ```js
-classNames: {
-  // defaults
-  content: 'simplebar-content',
-  scrollContent: 'simplebar-scroll-content',
-  scrollbar: 'simplebar-scrollbar',
-  track: 'simplebar-track'
-}
+new SimpleBar(document.getElementById('myElement'), {
+  classNames: {
+    contentWrapper: 'simplebar-content-wrapper custom-scroll',
+    contentEl: 'simplebar-content custom-content',
+  },
+});
 ```
 
 #### forceVisible
